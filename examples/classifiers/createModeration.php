@@ -23,7 +23,7 @@ MistralAIFactory::request(
     'createModeration',
     [],
     [
-        'model' => 'mistral-moderation-latest',
+        'model' => 'mistral-moderation-2603',
         'input' => 'This is a test message.',
     ],
 );

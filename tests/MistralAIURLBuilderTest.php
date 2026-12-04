@@ -119,8 +119,9 @@ final class MistralAIURLBuilderTest extends TestCase
                 $route .= '#stream';
             }
 
-            $this->assertArrayNotHasKey($route, $routes, "Duplicate route registered by {$name}.");
-            $routes[$route] = true;
+            $variant = $route . ' ' . $endpoint['body'];
+            $this->assertArrayNotHasKey($variant, $routes, "Duplicate request variant registered by {$name}.");
+            $routes[$variant] = true;
         }
 
         $this->assertSame('/v2', $endpoints['listPrompts']['basePath']);

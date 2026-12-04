@@ -23,7 +23,7 @@ MistralAIFactory::request(
     'countResponseInputTokens',
     [],
     [
-        'model' => MistralAIFactory::env('MISTRAL_MODEL_ID', 'mistral-small-latest'),
+        'model' => MistralAIFactory::env('MISTRAL_RESPONSE_MODEL', 'mistral-large-4'),
         'input' => 'Explain what PSR-18 is in one sentence.',
     ],
 );

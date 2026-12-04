@@ -23,7 +23,7 @@ MistralAIFactory::request(
     'createAgent',
     [],
     [
-        'model' => 'mistral-small-latest',
+        'model' => 'mistral-large-4',
         'name' => 'SDK example agent',
         'description' => 'Answers concise technical questions.',
     ],

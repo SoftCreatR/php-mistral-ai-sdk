@@ -18,6 +18,7 @@
 
 require_once \dirname(__DIR__, 2) . '/MistralAIFactory.php';
 
+// Deprecated upstream. Use closeAudioSession.php for new integrations.
 // DELETE /v1/audio/sessions/{session_id}
 MistralAIFactory::request(
     'deleteAudioSession',

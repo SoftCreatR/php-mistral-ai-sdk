@@ -27,9 +27,9 @@ use SoftCreatR\MistralAI\MistralAIURLBuilder;
 final class EndpointCatalogTest extends TestCase
 {
     /** @throws JsonException */
-    public function testCatalogMatchesTheCurrentReferenceRoutes(): void
+    public function testCatalogMatchesReferenceAndRetainedCompatibilityRoutes(): void
     {
-        // Keep documented judge routes; exclude deprecated routes such as /agents/completions.
+        // The fixture includes legacy routes kept for SDK compatibility.
         $routes = [];
         foreach (MistralAIURLBuilder::getEndpoints() as $endpoint) {
             $routes[] = $endpoint['method'] . ' ' . ($endpoint['basePath'] ?? '/v1') . $endpoint['path'];

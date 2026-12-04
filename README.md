@@ -230,13 +230,26 @@ deletion, role assignment, and authentication examples before running them. Real
 short-lived client secrets and must not be published or logged. The webhook and audio-session examples that
 receive credentials do not print them.
 
+For the [deployment archive example](examples/workflows/deployments/createDeploymentArchive.php), point
+`MISTRAL_DEPLOYMENT_ARCHIVE` at a local gzipped workflow source archive. The example uploads it to the
+API's signed URL and prints only the archive ID.
+
 The non-admin billing methods use the regular `MISTRAL_API_KEY` in the `x-api-key` header rather than as a bearer token.
 The managed-index summary generation endpoint returns NDJSON; read the PSR-7 response body directly instead of using
 an SSE callback.
 
 Skills use JSON definitions with Markdown bodies loaded from `examples/fixtures/skills/basic-math/SKILL.md`.
-Audio examples use the current [Voxtral transcription models](https://docs.mistral.ai/studio/audio/migrate-from-voxtral-2);
-availability depends on your account's access to the selected model.
+The chat quickstart uses `mistral-small-latest`, as in [Mistral's quickstart](https://docs.mistral.ai/inference/quickstarts/send-your-first-request).
+The Responses examples use `mistral-large-4`, as in [Mistral's Responses example](https://docs.mistral.ai/inference/watermarking).
+Audio examples use [Voxtral 3](https://docs.mistral.ai/studio/audio/migrate-from-voxtral-2). Model availability depends
+on your account.
+
+The moderation examples use Mistral Moderation 2. The separate classification examples require an existing
+[fine-tuned classifier](https://docs.mistral.ai/resources/deprecated/finetuning/classifier-factory) in `MISTRAL_CLASSIFIER_MODEL_ID`.
+
+To try Search Index ingestion and updates, create an index with an unused name such as `sdk_example`.
+Once the index is ready, run [ingestManagedIndexDocuments.php](examples/context/search-indexes/ingestManagedIndexDocuments.php)
+and use the returned `results[0].document_id` as `MISTRAL_DOCUMENT_ID` in the update example.
 
 ## Supported Methods
 
@@ -258,6 +271,9 @@ The catalog follows the current [Mistral AI API reference](https://docs.mistral.
 | `countResponseInputTokens` | `POST /v1/responses/input_tokens` | `json` | [PHP](examples/responses/countResponseInputTokens.php) |
 
 ### FIM
+
+`codestral-latest` is deprecated and [scheduled to retire on December 31, 2026](https://docs.mistral.ai/models#deprecated--retired-models).
+The FIM API reference still uses this model; Mistral does not list a replacement.
 
 | SDK method | HTTP route | Request body | Example |
 | --- | --- | --- | --- |
@@ -283,6 +299,17 @@ The catalog follows the current [Mistral AI API reference](https://docs.mistral.
 | SDK method | HTTP route | Request body | Example |
 | --- | --- | --- | --- |
 | `createOcr` | `POST /v1/ocr` | `json` | [PHP](examples/ocr/createOcr.php) |
+
+### Watermark Detection
+
+Use `detectTextWatermark()` for JSON text or `detectFileWatermark()` for a multipart file. Mistral returns
+separate verdicts for watermarks and Content Credentials; a missing mark does not establish that content
+was human-written. See [Mistral's detection guide](https://docs.mistral.ai/inference/watermarking).
+
+| SDK method | HTTP route | Request body | Example |
+| --- | --- | --- | --- |
+| `detectTextWatermark` | `POST /v1/watermarking/detect` | `json` | [PHP](examples/watermarking/detectTextWatermark.php) |
+| `detectFileWatermark` | `POST /v1/watermarking/detect` | `multipart` | [PHP](examples/watermarking/detectFileWatermark.php) |
 
 ### Audio
 
@@ -317,7 +344,8 @@ The catalog follows the current [Mistral AI API reference](https://docs.mistral.
 | `createAudioSession` | `POST /v1/audio/sessions` | `json` | [PHP](examples/audio/sessions/createAudioSession.php) |
 | `retrieveAudioSession` | `GET /v1/audio/sessions/{session_id}` | `none` | [PHP](examples/audio/sessions/retrieveAudioSession.php) |
 | `updateAudioSession` | `PATCH /v1/audio/sessions/{session_id}` | `json` | [PHP](examples/audio/sessions/updateAudioSession.php) |
-| `deleteAudioSession` | `DELETE /v1/audio/sessions/{session_id}` | `none` | [PHP](examples/audio/sessions/deleteAudioSession.php) |
+| `closeAudioSession` | `POST /v1/audio/sessions/{session_id}/close` | `none` | [PHP](examples/audio/sessions/closeAudioSession.php) |
+| `deleteAudioSession` (deprecated) | `DELETE /v1/audio/sessions/{session_id}` | `none` | [PHP](examples/audio/sessions/deleteAudioSession.php) |
 
 ### Realtime
 
@@ -503,6 +531,7 @@ The catalog follows the current [Mistral AI API reference](https://docs.mistral.
 | SDK method | HTTP route | Request body | Example |
 | --- | --- | --- | --- |
 | `postDatasetRecordsFromSpans` | `POST /v1/observability/datasets/{dataset_id}/imports/from-spans` | `json` | [PHP](examples/observability/datasets/postDatasetRecordsFromSpans.php) |
+| `createDatasetRecords` | `POST /v1/observability/datasets/{dataset_id}/records/bulk` | `json` | [PHP](examples/observability/datasets/createDatasetRecords.php) |
 | `createDataset` | `POST /v1/observability/datasets` | `json` | [PHP](examples/observability/datasets/createDataset.php) |
 | `getDatasets` | `GET /v1/observability/datasets` | `none` | [PHP](examples/observability/datasets/getDatasets.php) |
 | `getDatasetById` | `GET /v1/observability/datasets/{dataset_id}` | `none` | [PHP](examples/observability/datasets/getDatasetById.php) |
@@ -593,6 +622,7 @@ The catalog follows the current [Mistral AI API reference](https://docs.mistral.
 | `deleteDeployment` | `DELETE /v1/workflows/deployments/{name}` | `none` | [PHP](examples/workflows/deployments/deleteDeployment.php) |
 | `getDeployment` | `GET /v1/workflows/deployments/{name}` | `none` | [PHP](examples/workflows/deployments/getDeployment.php) |
 | `getDeploymentArchive` | `GET /v1/workflows/deployments/{name}/archive` | `none` | [PHP](examples/workflows/deployments/getDeploymentArchive.php) |
+| `createDeploymentArchive` | `POST /v1/workflows/deployments/archives` | `json` | [PHP](examples/workflows/deployments/createDeploymentArchive.php) |
 | `stopDeployment` | `POST /v1/workflows/deployments/{name}/stop` | `none` | [PHP](examples/workflows/deployments/stopDeployment.php) |
 | `startDeployment` | `POST /v1/workflows/deployments/{name}/start` | `none` | [PHP](examples/workflows/deployments/startDeployment.php) |
 | `restartDeployment` | `POST /v1/workflows/deployments/{name}/restart` | `none` | [PHP](examples/workflows/deployments/restartDeployment.php) |
@@ -610,6 +640,7 @@ The catalog follows the current [Mistral AI API reference](https://docs.mistral.
 | `updateManagedIndex` | `PUT /v1/context/search-indexes/{index_name}` | `json` | [PHP](examples/context/search-indexes/updateManagedIndex.php) |
 | `deleteManagedIndex` | `DELETE /v1/context/search-indexes/{index_name}` | `none` | [PHP](examples/context/search-indexes/deleteManagedIndex.php) |
 | `ingestManagedIndexDocuments` | `POST /v1/context/search-indexes/{index_name}/documents` | `json` | [PHP](examples/context/search-indexes/ingestManagedIndexDocuments.php) |
+| `updateManagedIndexDocument` | `PATCH /v1/context/search-indexes/{index_name}/documents/{document_id}` | `json` | [PHP](examples/context/search-indexes/updateManagedIndexDocument.php) |
 | `deleteManagedIndexDocuments` | `DELETE /v1/context/search-indexes/{index_name}/documents` | `json` | [PHP](examples/context/search-indexes/deleteManagedIndexDocuments.php) |
 | `searchManagedIndex` | `POST /v1/context/search-indexes/{index_name}/search` | `json` | [PHP](examples/context/search-indexes/searchManagedIndex.php) |
 | `navigateManagedIndex` | `POST /v1/context/search-indexes/{index_name}/navigate` | `json` | [PHP](examples/context/search-indexes/navigateManagedIndex.php) |
@@ -631,8 +662,9 @@ The catalog follows the current [Mistral AI API reference](https://docs.mistral.
 
 ### Observability / Judges
 
-These routes remain documented in the [Judges reference](https://docs.mistral.ai/api/endpoint/beta/observability/judges).
-Use [scorers](https://docs.mistral.ai/studio/observability/online-evaluations/scorers) for new online evaluations.
+These legacy methods remain for compatibility, but Mistral no longer lists their routes in its published
+OpenAPI spec. Use [scorers](https://docs.mistral.ai/studio/observability/online-evaluations/scorers) for new
+online evaluations.
 
 | SDK method | HTTP route | Request body | Example |
 | --- | --- | --- | --- |
@@ -800,6 +832,22 @@ Use [scorers](https://docs.mistral.ai/studio/observability/online-evaluations/sc
 | `updateAdminSpendLimits` | `POST /v1/admin/spend-limit` | `json` | [PHP](examples/administration/billing/updateAdminSpendLimits.php) |
 | `listAdminUsage` | `GET /v1/admin/usage` | `none` | [PHP](examples/administration/billing/listAdminUsage.php) |
 
+### Administration / Spending Limits
+
+These limits count all usage in their scope, including included usage. They are separate from the monthly
+overage cap managed by `listAdminSpendLimits()` and `updateAdminSpendLimits()`.
+
+| SDK method | HTTP route | Request body | Example |
+| --- | --- | --- | --- |
+| `listAdminSpendingLimits` | `GET /v1/admin/spending-limits` | `none` | [PHP](examples/administration/spending-limits/listAdminSpendingLimits.php) |
+| `createAdminSpendingLimit` | `POST /v1/admin/spending-limits` | `json` | [PHP](examples/administration/spending-limits/createAdminSpendingLimit.php) |
+| `getAppliedAdminSpendingLimits` | `GET /v1/admin/spending-limits/applied` | `none` | [PHP](examples/administration/spending-limits/getAppliedAdminSpendingLimits.php) |
+| `deleteAdminSpendingLimit` | `DELETE /v1/admin/spending-limits/{limit_id}` | `none` | [PHP](examples/administration/spending-limits/deleteAdminSpendingLimit.php) |
+| `retrieveAdminSpendingLimit` | `GET /v1/admin/spending-limits/{limit_id}` | `none` | [PHP](examples/administration/spending-limits/retrieveAdminSpendingLimit.php) |
+| `updateAdminSpendingLimit` | `PATCH /v1/admin/spending-limits/{limit_id}` | `json` | [PHP](examples/administration/spending-limits/updateAdminSpendingLimit.php) |
+| `listAdminSpendingLimitApiKeys` | `GET /v1/admin/spending-limits/{limit_id}/api-keys` | `none` | [PHP](examples/administration/spending-limits/listAdminSpendingLimitApiKeys.php) |
+| `listAdminSpendingLimitUsers` | `GET /v1/admin/spending-limits/{limit_id}/users` | `none` | [PHP](examples/administration/spending-limits/listAdminSpendingLimitUsers.php) |
+
 ### Administration / Users
 
 | SDK method | HTTP route | Request body | Example |
@@ -822,6 +870,7 @@ Use [scorers](https://docs.mistral.ai/studio/observability/online-evaluations/sc
 | SDK method | HTTP route | Request body | Example |
 | --- | --- | --- | --- |
 | `listAdminWorkspaces` | `GET /v1/admin/workspaces` | `none` | [PHP](examples/administration/workspaces/listAdminWorkspaces.php) |
+| `listAdminWorkspaceUsers` | `GET /v1/admin/workspaces/{workspace_uuid}/users` | `none` | [PHP](examples/administration/workspaces/listAdminWorkspaceUsers.php) |
 | `createAdminWorkspace` | `POST /v1/admin/workspaces` | `json` | [PHP](examples/administration/workspaces/createAdminWorkspace.php) |
 | `updateAdminWorkspaces` | `PATCH /v1/admin/workspaces/{workspace_uuid}` | `json` | [PHP](examples/administration/workspaces/updateAdminWorkspaces.php) |
 | `deleteAdminWorkspaces` | `DELETE /v1/admin/workspaces/{workspace_uuid}` | `none` | [PHP](examples/administration/workspaces/deleteAdminWorkspaces.php) |
@@ -893,6 +942,10 @@ in an absolute origin. Without an override, the SDK selects `/v1` or `/v2` for e
 
 ## Migration Notes
 
+- Use `closeAudioSession()` in new code. It closes the live session without deleting its record.
+  `deleteAudioSession()` remains callable in the SDK but is deprecated upstream.
+- The legacy judge, Playground dataset import, and RAG deployment registration methods remain for compatibility.
+  Their routes are absent from the current OpenAPI spec; do not rely on them for new integrations.
 - The `*ManagedIndex*` methods now target `/v1/context/search-indexes`. Method names are unchanged; check the
   [Search Index migration notes](https://docs.mistral.ai/studio/search/search-toolkit/changelog) for upstream changes.
 - The nested user-group methods `retrieveAdminNestedGroupsAdmin()` and `setAdminNestedGroupsAdmin()` are removed

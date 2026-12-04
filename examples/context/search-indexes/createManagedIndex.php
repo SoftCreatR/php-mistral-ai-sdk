@@ -24,6 +24,11 @@ MistralAIFactory::request(
     [],
     [
         'name' => MistralAIFactory::env('MISTRAL_INDEX_NAME'),
+        'schema' => [
+            'document_fields' => [
+                'title' => ['type' => 'text', 'indexed' => true],
+            ],
+        ],
         'config' => [
             'embedding' => [
                 'type' => 'mistral',

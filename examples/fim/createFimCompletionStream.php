@@ -18,6 +18,7 @@
 
 require_once \dirname(__DIR__) . '/MistralAIFactory.php';
 
+// POST /v1/fim/completions. Codestral is scheduled to retire on December 31, 2026.
 MistralAIFactory::request(
     'createFimCompletion',
     [],

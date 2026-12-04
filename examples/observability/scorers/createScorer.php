@@ -26,7 +26,7 @@ MistralAIFactory::request(
         'name' => 'SDK example relevance scorer',
         'kind' => 'llm_judge',
         'config' => [
-            'model' => MistralAIFactory::env('MISTRAL_MODEL_ID', 'mistral-small-latest'),
+            'model' => 'mistral-small-latest',
             'prompt_template' => "Does the final assistant message directly answer the user?\n\n{{ transcript }}",
             'output_spec' => [
                 'type' => 'boolean',

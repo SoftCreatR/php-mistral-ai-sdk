@@ -23,7 +23,7 @@ MistralAIFactory::request(
     'createChatModeration',
     [],
     [
-        'model' => 'mistral-moderation-latest',
+        'model' => 'mistral-moderation-2603',
         'input' => [
             [
                 'role' => 'user',

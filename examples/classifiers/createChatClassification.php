@@ -23,7 +23,7 @@ MistralAIFactory::request(
     'createChatClassification',
     [],
     [
-        'model' => 'mistral-moderation-latest',
+        'model' => MistralAIFactory::env('MISTRAL_CLASSIFIER_MODEL_ID'),
         'input' => [
             [
                 'role' => 'user',

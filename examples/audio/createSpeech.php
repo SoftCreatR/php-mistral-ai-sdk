@@ -23,8 +23,8 @@ MistralAIFactory::request(
     'createSpeech',
     [],
     [
-        'model' => 'mistral-tts-latest',
+        'model' => 'voxtral-mini-tts-3-0',
         'input' => 'Hello from the Mistral AI PHP SDK.',
-        'voice_id' => MistralAIFactory::env('MISTRAL_VOICE_ID'),
+        'voice_id' => MistralAIFactory::env('MISTRAL_VOICE_ID', 'gb_jane_neutral'),
     ],
 );

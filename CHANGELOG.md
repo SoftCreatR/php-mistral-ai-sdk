@@ -5,7 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [5.1.0] - 2026-11-19
+## 5.2.0 - 2026-12-04
+
+### Added
+
+- Added text and file watermark detection, bulk dataset record creation, and Search Index document updates.
+- Added audio session closure and workflow archive uploads, plus spending-limit and workspace-member administration.
+- Added grouped PHP examples for the new methods.
+
+### Changed
+
+- Deprecated `deleteAudioSession()` without removing it. Use `closeAudioSession()` for the current route.
+- Documented legacy methods that no longer appear in the upstream OpenAPI spec. No existing SDK methods were removed.
+- Aligned model choices with Mistral's examples, including Voxtral 3 and Moderation 2. Classification examples
+  now require a fine-tuned classifier ID, and the FIM examples note the Codestral retirement.
+- Updated the Search Index ingestion example to embed and submit document chunks before updating document metadata.
+
+## 5.1.0 - 2026-11-19
 
 ### Added
 
@@ -25,7 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `retrieveAdminNestedGroupsAdmin()` and `setAdminNestedGroupsAdmin()` because their routes are no longer documented.
   This is a breaking change for callers of those two methods.
 
-## [5.0.0] - 2026-10-23
+## 5.0.0 - 2026-10-23
 
 ### Added
 
@@ -69,7 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 These changes include compatibility breaks. See the README migration notes before upgrading.
 
-## [4.0.0] - 2026-09-12
+## 4.0.0 - 2026-09-12
 
 ### Added
 
@@ -97,7 +113,7 @@ These changes include compatibility breaks. See the README migration notes befor
 - Removed endpoints that are no longer present in the current public API reference, including the former fine-tuning job helpers.
 - Removed the unreleased DTO and endpoint-trait experiment from the 4.0 development branch; the stable array-based API remains the supported compatibility surface.
 
-## [3.0.1] - 2025-11-20
+## 3.0.1 - 2025-11-20
 
 ### Fixed
 
@@ -107,7 +123,7 @@ These changes include compatibility breaks. See the README migration notes befor
 
 - Removed the undocumented `audio_url`/`audio_id` aliases; clients must send `file`, `file_url`, or `file_id`, aligning the SDK surface with the server contract.
 
-## [3.0.0] - 2025-11-18
+## 3.0.0 - 2025-11-18
 
 ### Added
 
@@ -125,7 +141,7 @@ These changes include compatibility breaks. See the README migration notes befor
 - Added support for explicit query strings on POST/PATCH endpoints through the reserved `query` option (automatically mapped to `_query` internally).
 - Documentation and tests were refreshed to describe the expanded surface area, new helper methods, and the revised calling conventions.
 
-## [2.0.0] - 2024-10-06
+## 2.0.0 - 2024-10-06
 
 ### Removed
 
@@ -207,7 +223,7 @@ These changes include compatibility breaks. See the README migration notes befor
     - Added new test cases for the new endpoints and streaming functionality.
 
 
-## [1.0.0] - 2024-02-03
+## 1.0.0 - 2024-02-03
 
 ### Added
 

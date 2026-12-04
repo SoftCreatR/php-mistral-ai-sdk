@@ -23,7 +23,7 @@ MistralAIFactory::request(
     'createAudioTranscription',
     [],
     [
-        'model' => 'voxtral-mini-transcribe-latest',
+        'model' => 'voxtral-mini-transcribe-3-0',
         'file' => MistralAIFactory::fixture('audio.mp3'),
     ],
 );

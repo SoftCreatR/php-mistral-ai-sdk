@@ -18,17 +18,40 @@
 
 require_once \dirname(__DIR__, 2) . '/MistralAIFactory.php';
 
+$indexName = MistralAIFactory::env('MISTRAL_INDEX_NAME');
+$text = 'PHP is a programming language.';
+$response = MistralAIFactory::request(
+    'createEmbedding',
+    options: ['model' => 'mistral-embed', 'input' => [$text]],
+    returnResponse: true,
+);
+
+if ($response === null) {
+    exit(1);
+}
+
+$embedding = \json_decode($response, true, flags: JSON_THROW_ON_ERROR)['data'][0]['embedding'];
+
 // POST /v1/context/search-indexes/{index_name}/documents
 MistralAIFactory::request(
     'ingestManagedIndexDocuments',
     [
-        'index_name' => MistralAIFactory::env('MISTRAL_INDEX_NAME'),
+        'index_name' => $indexName,
     ],
     [
         'documents' => [
             [
-                'id' => 'sdk-example-document',
-                'content' => 'PHP is a programming language.',
+                'source_id' => 'sdk-example-document',
+                'title' => 'PHP guide',
+                'chunks' => [
+                    [
+                        'locator' => 'char:0-' . \strlen($text),
+                        'start_offset' => 0,
+                        'end_offset' => \strlen($text),
+                        'content' => $text,
+                        'content_embedding' => $embedding,
+                    ],
+                ],
             ],
         ],
     ],

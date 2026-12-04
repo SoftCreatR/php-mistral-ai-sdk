@@ -23,7 +23,7 @@ MistralAIFactory::request(
     'createClassification',
     [],
     [
-        'model' => 'mistral-moderation-latest',
+        'model' => MistralAIFactory::env('MISTRAL_CLASSIFIER_MODEL_ID'),
         'input' => 'This is a test message.',
     ],
 );

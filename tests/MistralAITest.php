@@ -31,11 +31,12 @@ use ReflectionException;
 use SoftCreatR\MistralAI\Exception\MistralAIException;
 use SoftCreatR\MistralAI\Http\StreamingClientInterface;
 use SoftCreatR\MistralAI\MistralAI;
+use SoftCreatR\MistralAI\MistralAIURLBuilder;
 use Throwable;
 
 #[\PHPUnit\Framework\Attributes\CoversClass(\SoftCreatR\MistralAI\Exception\MistralAIException::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\SoftCreatR\MistralAI\MistralAI::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\SoftCreatR\MistralAI\MistralAIURLBuilder::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(MistralAIURLBuilder::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\SoftCreatR\MistralAI\Http\MultipartBodyBuilder::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\SoftCreatR\MistralAI\Http\ServerSentEventDecoder::class)]
 final class MistralAITest extends TestCase
@@ -181,6 +182,53 @@ final class MistralAITest extends TestCase
         });
 
         $this->mistralAI->countResponseInputTokens(['model' => 'mistral-small-latest', 'input' => 'Hello']);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function testWatermarkDetectionUsesTheEncodingForEachMethod(): void
+    {
+        $contentTypes = [];
+        $this->sendRequestMock(function (RequestInterface $request) use (&$contentTypes): Response {
+            $this->assertSame('POST', $request->getMethod());
+            $this->assertSame('/v1/watermarking/detect', $request->getUri()->getPath());
+            $contentType = $request->getHeaderLine('Content-Type');
+            $contentTypes[] = \explode(';', $contentType, 2)[0];
+            $body = (string) $request->getBody();
+
+            if ($contentType === 'application/json') {
+                $this->assertSame('{"text":"Example text"}', $body);
+            } else {
+                $this->assertStringContainsString('name="file"; filename="audio.mp3"', $body);
+            }
+
+            return new Response(200, [], '{}');
+        });
+
+        $this->mistralAI->detectTextWatermark(['text' => 'Example text']);
+        $this->mistralAI->detectFileWatermark(['file' => \dirname(__DIR__) . '/examples/fixtures/audio.mp3']);
+
+        $this->assertSame(['application/json', 'multipart/form-data'], $contentTypes);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function testClosesAudioSessionWithoutABody(): void
+    {
+        $this->sendRequestMock(function (RequestInterface $request): Response {
+            $this->assertSame('POST', $request->getMethod());
+            $this->assertSame('/v1/audio/sessions/sess_123/close', $request->getUri()->getPath());
+            $this->assertSame('', (string) $request->getBody());
+            $this->assertFalse($request->hasHeader('Content-Type'));
+
+            return new Response(204);
+        });
+
+        $this->assertTrue(MistralAIURLBuilder::getEndpoint('deleteAudioSession')['deprecated']);
+        $response = $this->mistralAI->closeAudioSession(['session_id' => 'sess_123']);
+        $this->assertSame(204, $response?->getStatusCode());
     }
 
     /**

@@ -76,7 +76,8 @@ class MistralAIURLBuilder
         'createAudioSession' => ['method' => self::HTTP_METHOD_POST, 'path' => '/audio/sessions', 'category' => 'audio/sessions', 'body' => 'json'],
         'retrieveAudioSession' => ['method' => self::HTTP_METHOD_GET, 'path' => '/audio/sessions/{session_id}', 'category' => 'audio/sessions', 'body' => 'none'],
         'updateAudioSession' => ['method' => self::HTTP_METHOD_PATCH, 'path' => '/audio/sessions/{session_id}', 'category' => 'audio/sessions', 'body' => 'json'],
-        'deleteAudioSession' => ['method' => self::HTTP_METHOD_DELETE, 'path' => '/audio/sessions/{session_id}', 'category' => 'audio/sessions', 'body' => 'none'],
+        'closeAudioSession' => ['method' => self::HTTP_METHOD_POST, 'path' => '/audio/sessions/{session_id}/close', 'category' => 'audio/sessions', 'body' => 'none'],
+        'deleteAudioSession' => ['method' => self::HTTP_METHOD_DELETE, 'path' => '/audio/sessions/{session_id}', 'category' => 'audio/sessions', 'body' => 'none', 'deprecated' => true],
 
         // Observability / Scorers
         'listScorers' => ['method' => self::HTTP_METHOD_GET, 'path' => '/observability/scorers', 'category' => 'observability/scorers', 'body' => 'none'],
@@ -102,6 +103,10 @@ class MistralAIURLBuilder
         'getBudget' => ['method' => self::HTTP_METHOD_GET, 'path' => '/billing/budget', 'category' => 'billing', 'body' => 'none', 'apiKeyHeader' => 'x-api-key'],
         'getSubscription' => ['method' => self::HTTP_METHOD_GET, 'path' => '/billing/subscription', 'category' => 'billing', 'body' => 'none', 'apiKeyHeader' => 'x-api-key'],
 
+        // Watermark Detection
+        'detectTextWatermark' => ['method' => self::HTTP_METHOD_POST, 'path' => '/watermarking/detect', 'category' => 'watermarking', 'body' => 'json'],
+        'detectFileWatermark' => ['method' => self::HTTP_METHOD_POST, 'path' => '/watermarking/detect', 'category' => 'watermarking', 'body' => 'multipart', 'fileFields' => ['file']],
+
         // Current API additions
         'createClientSession' => ['method' => self::HTTP_METHOD_POST, 'path' => '/client/sessions', 'category' => 'realtime', 'body' => 'json'],
         'createServiceAccount' => ['method' => self::HTTP_METHOD_POST, 'path' => '/service-accounts', 'category' => 'service-accounts', 'body' => 'json'],
@@ -113,6 +118,7 @@ class MistralAIURLBuilder
         'setServiceAccountRoles' => ['method' => self::HTTP_METHOD_PUT, 'path' => '/service-accounts/{service_account_id}/roles', 'category' => 'service-accounts', 'body' => 'json'],
         'listServiceAccountRoles' => ['method' => self::HTTP_METHOD_GET, 'path' => '/service-accounts/{service_account_id}/roles', 'category' => 'service-accounts', 'body' => 'none'],
         'postDatasetRecordsFromSpans' => ['method' => self::HTTP_METHOD_POST, 'path' => '/observability/datasets/{dataset_id}/imports/from-spans', 'category' => 'observability/datasets', 'body' => 'json'],
+        'createDatasetRecords' => ['method' => self::HTTP_METHOD_POST, 'path' => '/observability/datasets/{dataset_id}/records/bulk', 'category' => 'observability/datasets', 'body' => 'json'],
         'createPipeline' => ['method' => self::HTTP_METHOD_POST, 'path' => '/observability/pipelines', 'category' => 'observability/pipelines', 'body' => 'json'],
         'listPipelines' => ['method' => self::HTTP_METHOD_GET, 'path' => '/observability/pipelines', 'category' => 'observability/pipelines', 'body' => 'none'],
         'retrievePipeline' => ['method' => self::HTTP_METHOD_GET, 'path' => '/observability/pipelines/{pipeline_id}', 'category' => 'observability/pipelines', 'body' => 'none'],
@@ -148,6 +154,7 @@ class MistralAIURLBuilder
         'updateManagedIndex' => ['method' => self::HTTP_METHOD_PUT, 'path' => '/context/search-indexes/{index_name}', 'category' => 'context/search-indexes', 'body' => 'json'],
         'deleteManagedIndex' => ['method' => self::HTTP_METHOD_DELETE, 'path' => '/context/search-indexes/{index_name}', 'category' => 'context/search-indexes', 'body' => 'none'],
         'ingestManagedIndexDocuments' => ['method' => self::HTTP_METHOD_POST, 'path' => '/context/search-indexes/{index_name}/documents', 'category' => 'context/search-indexes', 'body' => 'json'],
+        'updateManagedIndexDocument' => ['method' => self::HTTP_METHOD_PATCH, 'path' => '/context/search-indexes/{index_name}/documents/{document_id}', 'category' => 'context/search-indexes', 'body' => 'json'],
         'deleteManagedIndexDocuments' => ['method' => self::HTTP_METHOD_DELETE, 'path' => '/context/search-indexes/{index_name}/documents', 'category' => 'context/search-indexes', 'body' => 'json'],
         'searchManagedIndex' => ['method' => self::HTTP_METHOD_POST, 'path' => '/context/search-indexes/{index_name}/search', 'category' => 'context/search-indexes', 'body' => 'json'],
         'navigateManagedIndex' => ['method' => self::HTTP_METHOD_POST, 'path' => '/context/search-indexes/{index_name}/navigate', 'category' => 'context/search-indexes', 'body' => 'json'],
@@ -436,6 +443,7 @@ class MistralAIURLBuilder
         'deleteDeployment' => ['method' => self::HTTP_METHOD_DELETE, 'path' => '/workflows/deployments/{name}', 'category' => 'workflows/deployments', 'body' => 'none'],
         'getDeployment' => ['method' => self::HTTP_METHOD_GET, 'path' => '/workflows/deployments/{name}', 'category' => 'workflows/deployments', 'body' => 'none'],
         'getDeploymentArchive' => ['method' => self::HTTP_METHOD_GET, 'path' => '/workflows/deployments/{name}/archive', 'category' => 'workflows/deployments', 'body' => 'none'],
+        'createDeploymentArchive' => ['method' => self::HTTP_METHOD_POST, 'path' => '/workflows/deployments/archives', 'category' => 'workflows/deployments', 'body' => 'json'],
         'stopDeployment' => ['method' => self::HTTP_METHOD_POST, 'path' => '/workflows/deployments/{name}/stop', 'category' => 'workflows/deployments', 'body' => 'none'],
         'startDeployment' => ['method' => self::HTTP_METHOD_POST, 'path' => '/workflows/deployments/{name}/start', 'category' => 'workflows/deployments', 'body' => 'none'],
         'restartDeployment' => ['method' => self::HTTP_METHOD_POST, 'path' => '/workflows/deployments/{name}/restart', 'category' => 'workflows/deployments', 'body' => 'none'],
@@ -509,6 +517,7 @@ class MistralAIURLBuilder
 
         // Administration / Workspaces
         'listAdminWorkspaces' => ['method' => self::HTTP_METHOD_GET, 'path' => '/admin/workspaces', 'category' => 'administration/workspaces', 'body' => 'none', 'admin' => true],
+        'listAdminWorkspaceUsers' => ['method' => self::HTTP_METHOD_GET, 'path' => '/admin/workspaces/{workspace_uuid}/users', 'category' => 'administration/workspaces', 'body' => 'none', 'admin' => true],
         'createAdminWorkspace' => ['method' => self::HTTP_METHOD_POST, 'path' => '/admin/workspaces', 'category' => 'administration/workspaces', 'body' => 'json', 'admin' => true],
         'updateAdminWorkspaces' => ['method' => self::HTTP_METHOD_PATCH, 'path' => '/admin/workspaces/{workspace_uuid}', 'category' => 'administration/workspaces', 'body' => 'json', 'admin' => true],
         'deleteAdminWorkspaces' => ['method' => self::HTTP_METHOD_DELETE, 'path' => '/admin/workspaces/{workspace_uuid}', 'category' => 'administration/workspaces', 'body' => 'none', 'admin' => true],
@@ -520,6 +529,16 @@ class MistralAIURLBuilder
         'listAdminRateLimits' => ['method' => self::HTTP_METHOD_GET, 'path' => '/admin/rate-limit', 'category' => 'administration/billing', 'body' => 'none', 'admin' => true],
         'listAdminSpendLimits' => ['method' => self::HTTP_METHOD_GET, 'path' => '/admin/spend-limit', 'category' => 'administration/billing', 'body' => 'none', 'admin' => true],
         'updateAdminSpendLimits' => ['method' => self::HTTP_METHOD_POST, 'path' => '/admin/spend-limit', 'category' => 'administration/billing', 'body' => 'json', 'admin' => true],
+
+        // Spending Limits
+        'listAdminSpendingLimits' => ['method' => self::HTTP_METHOD_GET, 'path' => '/admin/spending-limits', 'category' => 'administration/spending-limits', 'body' => 'none', 'admin' => true],
+        'createAdminSpendingLimit' => ['method' => self::HTTP_METHOD_POST, 'path' => '/admin/spending-limits', 'category' => 'administration/spending-limits', 'body' => 'json', 'admin' => true],
+        'getAppliedAdminSpendingLimits' => ['method' => self::HTTP_METHOD_GET, 'path' => '/admin/spending-limits/applied', 'category' => 'administration/spending-limits', 'body' => 'none', 'admin' => true],
+        'deleteAdminSpendingLimit' => ['method' => self::HTTP_METHOD_DELETE, 'path' => '/admin/spending-limits/{limit_id}', 'category' => 'administration/spending-limits', 'body' => 'none', 'admin' => true],
+        'retrieveAdminSpendingLimit' => ['method' => self::HTTP_METHOD_GET, 'path' => '/admin/spending-limits/{limit_id}', 'category' => 'administration/spending-limits', 'body' => 'none', 'admin' => true],
+        'updateAdminSpendingLimit' => ['method' => self::HTTP_METHOD_PATCH, 'path' => '/admin/spending-limits/{limit_id}', 'category' => 'administration/spending-limits', 'body' => 'json', 'admin' => true],
+        'listAdminSpendingLimitApiKeys' => ['method' => self::HTTP_METHOD_GET, 'path' => '/admin/spending-limits/{limit_id}/api-keys', 'category' => 'administration/spending-limits', 'body' => 'none', 'admin' => true],
+        'listAdminSpendingLimitUsers' => ['method' => self::HTTP_METHOD_GET, 'path' => '/admin/spending-limits/{limit_id}/users', 'category' => 'administration/spending-limits', 'body' => 'none', 'admin' => true],
         'listAdminUsage' => ['method' => self::HTTP_METHOD_GET, 'path' => '/admin/usage', 'category' => 'administration/billing', 'body' => 'none', 'admin' => true],
 
         // Administration / Audit-Logs

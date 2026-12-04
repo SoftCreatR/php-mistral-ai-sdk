@@ -22,6 +22,6 @@ require_once \dirname(__DIR__) . '/MistralAIFactory.php';
 MistralAIFactory::request(
     'retrieveModel',
     [
-        'model_id' => MistralAIFactory::env('MISTRAL_MODEL_ID'),
+        'model_id' => MistralAIFactory::env('MISTRAL_MODEL_ID', 'mistral-small-latest'),
     ],
 );
